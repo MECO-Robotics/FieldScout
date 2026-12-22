@@ -13,7 +13,7 @@
         <img src="../assets/AppIcon.png" alt="" width="44" height="44">
         <div>
           <h1>FieldScout</h1>
-          <p>MECO Robotics · Team 8324 · Offline</p>
+          <button id="open-cloud" title="Settings → Integrations">Settings · Integrations</button>
         </div>
       </div>
       <nav aria-label="Main navigation">
@@ -209,6 +209,40 @@
       </div>
     </dialog>
 
+    <dialog id="integrations" class="conflict-dialog">
+      <div class="dialog-heading"><h2>Settings · Integrations</h2><button class="secondary" id="close-cloud">Done</button></div>
+      <p>Only team averages, projected EPA, match counts and breakdown rates leave this sheet. Connecting starts in manual mode.</p>
+      <div class="cloud-row">
+        <input id="cloud-origin" aria-label="Trusted server" placeholder="https://your-worker.workers.dev">
+        <input id="cloud-event" aria-label="Event code" maxlength="48" placeholder="Event code">
+      </div>
+      <div class="cloud-row">
+        <input id="cloud-secret" type="password" placeholder="Team publisher credential" autocomplete="off" aria-label="Publisher credential">
+        <button id="cloud-connect" class="secondary">Connect current sheet</button>
+      </div>
+      <p id="cloud-status" role="status"></p>
+      <p id="cloud-error" role="alert"></p>
+      <section id="cloud-controls" hidden>
+        <p id="cloud-active-server"></p>
+        <div class="cloud-row">
+          <button class="primary" id="cloud-sync">Sync now</button>
+          <label><input type="checkbox" id="cloud-auto"> Automatic sync</label>
+          <button class="secondary" id="cloud-disconnect">Disconnect</button>
+        </div>
+        <h3>Read-only keys for this event</h3>
+        <div class="cloud-row">
+          <input id="cloud-name" placeholder="Integration name" aria-label="Integration name" maxlength="64">
+          <button id="cloud-create" class="primary">Generate key</button>
+          <button id="cloud-refresh" class="secondary">Refresh</button>
+        </div>
+        <div id="cloud-result" hidden>
+          Copy this key now. It cannot be shown again.
+          <div class="cloud-row"><input id="cloud-key" readonly aria-label="New key"><button class="secondary" id="cloud-copy">Copy</button></div>
+        </div>
+        <div id="cloud-keys"></div>
+      </section>
+    </dialog>
+    <script src="integrations.js"></script>
     <script src="core.js"></script>
     <script src="app.js"></script>
   </body>

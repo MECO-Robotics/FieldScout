@@ -1,6 +1,7 @@
 const { contextBridge, ipcRenderer } = require("electron");
 
 contextBridge.exposeInMainWorld("fieldScoutDesktop", Object.freeze({
+  cloud: (action, input) => ipcRenderer.invoke("cloud", action, input),
   loadDocument: () => ipcRenderer.invoke("document:load"),
   saveDocument: (document, forceBackup = false) => ipcRenderer.invoke("document:save", document, forceBackup),
   listBackups: () => ipcRenderer.invoke("backup:list"),

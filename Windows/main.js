@@ -1,4 +1,4 @@
-const { app, BrowserWindow, clipboard, dialog, ipcMain } = require("electron");
+const { app, safeStorage, BrowserWindow, clipboard, dialog, ipcMain } = require("electron");
 const { randomUUID } = require("node:crypto");
 const fs = require("node:fs/promises");
 const path = require("node:path");
@@ -198,7 +198,27 @@ function configureAutomaticUpdates() {
   setInterval(() => checkForUpdates(false), 6 * 60 * 60 * 1_000);
 }
 
-ipcMain.handle("document:load", async () => {
+const { Cloud } = require("./src/cloud.cjs");
+const cloudFile = () => path.join(app.getPath("userData"), "integrations.bin");
+const cloud = new Cloud({
+  async load() {
+    try {
+      return JSON.parse(safeStorage.decryptString(await fs.readFile(cloudFile())));
+    } catch (error) {
+      if (error.code === "ENOENT") return null;
+      throw Error("Could not unlock integration settings. Connect again.");
+    }
+  },
+  async save(config) {
+    if (!config) return fs.rm(cloudFile(), {force:true});
+    if (!safeStorage.isEncryptionAvailable()) throw Error("Secure storage unavailable.");
+    await fs.writeFile(cloudFile() + ".tmp", safeStorage.encryptString(JSON.stringify(config)));
+    await fs.rename(cloudFile() + ".tmp", cloudFile());
+  }
+});
+ipcMain.handle("cloud", (_event, action, input) => cloud.action(action, input));
+
+async function loadDocument() {
   try {
     return JSON.parse(await fs.readFile(dataFileURL(), "utf8"));
   } catch (error) {
@@ -206,14 +226,26 @@ ipcMain.handle("document:load", async () => {
     const backups = await listBackups();
     for (const backup of backups) {
       try {
-        return JSON.parse(await fs.readFile(path.join(backupDirectoryURL(), backup.name), "utf8"));
+        return { ...JSON.parse(await fs.readFile(path.join(backupDirectoryURL(), backup.name), "utf8")), sheetId: null };
       } catch { /* Try the next snapshot. */ }
     }
     throw error;
   }
+}
+
+ipcMain.handle("document:load", async () => {
+  const document = await loadDocument();
+  try { await cloud.start(document); } catch (error) { cloud.message = error.message; }
+  return document;
 });
 
-ipcMain.handle("document:save", async (_event, document, forceBackup = false) => {
+let saves = Promise.resolve();
+ipcMain.handle("document:save", (_event, document, forceBackup = false) => {
+  saves = saves.catch(() => {}).then(() => saveDocument(document, forceBackup));
+  return saves;
+});
+
+async function saveDocument(document, forceBackup) {
   const encoded = JSON.stringify(document, null, 2);
   if (encoded.length > 50_000_000) throw new Error("The scouting document is too large to save.");
   await fs.mkdir(path.dirname(dataFileURL()), { recursive: true });
@@ -222,9 +254,11 @@ ipcMain.handle("document:save", async (_event, document, forceBackup = false) =>
   } catch (error) {
     console.error("Could not create scouting backup before save:", error);
   }
-  await fs.writeFile(dataFileURL(), encoded, "utf8");
+  await fs.writeFile(dataFileURL() + ".tmp", encoded, "utf8");
+  await fs.rename(dataFileURL() + ".tmp", dataFileURL());
+  cloud.saved(document);
   return true;
-});
+}
 
 ipcMain.handle("backup:list", listBackups);
 ipcMain.handle("backup:create", () => createBackup(true));

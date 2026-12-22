@@ -9,6 +9,9 @@ struct ContentView: View {
                 Label(section.rawValue, systemImage: section.icon)
                     .tag(section)
             }
+            .safeAreaInset(edge: .bottom) {
+                IntegrationStatus(cloud: store.cloud)
+            }
             .navigationTitle("FieldScout")
             .navigationSplitViewColumnWidth(min: 180, ideal: 210)
         } detail: {

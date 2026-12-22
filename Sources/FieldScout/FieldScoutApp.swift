@@ -50,5 +50,8 @@ struct FieldScoutApp: App {
                 .keyboardShortcut("n", modifiers: [.command, .shift])
             }
         }
+        Settings {
+            IntegrationsView(cloud: store.cloud, prepare: store.prepareIntegration)
+        }
     }
 }

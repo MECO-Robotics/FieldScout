@@ -26,7 +26,15 @@ The app icon is built around Team 8324 MECO Robotics' blue-and-red rocket identi
 - Automatic local persistence in `Application Support/FieldScout/scouting-data.json`
 - Automatic app updates from signed GitHub Releases on installed macOS and Windows builds
 
-No account, cloud server, or API key is required. Scouting, analytics, scanning, import/export, and backups work without internet and never upload scouting data. The iPad Portal stays entirely on the event's local network. FieldScout only uses the internet to check GitHub Releases for app updates.
+Scouting, analytics, scanning, CSV import/export, and backups work offline without an account. The iPad Portal receives submissions over the local network. Cloud sync is off by default. App update checks are independent of sync.
+
+## Optional integrations
+
+Open **Settings → Integrations** on Mac or **Settings · Integrations** on Windows. Connect your saved sheet to a trusted FieldScout server with an event code and your team's publisher credential. Check the team number and event, then select **Sync now** or enable **Automatic sync**. Generate one read-only key per integration. Each key works only for that team's summaries at the connected event.
+
+The lead can also download the Google Sheet as CSV and import it before connecting. CSV import replaces the sheet and pauses the previous connection. Reconnect to confirm the event. There is no live Google Sheets connection.
+
+See [server setup, key management and API examples](Cloud/README.md). External dashboards need their own support for the FieldScout API.
 
 ## Download
 

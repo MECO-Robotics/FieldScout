@@ -15,3 +15,8 @@ xcuserdata/
 # Windows/Electron build output.
 Windows/node_modules/
 Windows/dist/
+
+Cloud/.wrangler/
+Cloud/.dev.vars
+Cloud/node_modules/
+Cloud/provision.sql

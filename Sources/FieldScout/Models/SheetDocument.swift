@@ -79,6 +79,7 @@ struct TeamAnnotation: Codable, Identifiable, Hashable, Sendable {
 }
 
 struct SheetDocument: Codable, Sendable {
+    var sheetID: UUID? = nil
     var title: String
     var columns: [SheetColumn]
     var rows: [ScoutingRow]

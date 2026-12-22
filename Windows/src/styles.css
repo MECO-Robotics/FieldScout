@@ -243,3 +243,13 @@ textarea { width: 100%; resize: vertical; padding: 13px; line-height: 1.55; font
   .status-grid { grid-template-columns: 1fr; }
   .portal-layout { grid-template-columns: 1fr; }
 }
+
+#open-cloud { background: transparent; border: 0; color: var(--blue-2); padding: 0; font-size: 12px; }
+#integrations p { margin: 14px 0; line-height: 1.45; color: var(--muted); overflow-wrap: anywhere; }
+#integrations #cloud-error { color: #ff8999; }
+#integrations #cloud-status { color: var(--blue-2); }
+.cloud-row { display: flex; align-items: center; gap: 12px; margin: 12px 0; }
+.cloud-row input:not([type=checkbox]), .cloud-row span { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.cloud-row input:not([type=checkbox]) { padding: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; color: var(--text); }
+#cloud-keys .cloud-row { border-top: 1px solid var(--line); padding-top: 10px; }
+#cloud-keys small { display: block; color: var(--muted); }

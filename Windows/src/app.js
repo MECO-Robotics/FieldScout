@@ -102,6 +102,7 @@
   }
 
   function scheduleSave(forceBackup = false) {
+    state.document.sheetId ||= crypto.randomUUID();
     state.document.updatedAt = new Date().toISOString();
     state.forceBackupOnSave ||= forceBackup;
     showSaveStatus("Saving locally…");
@@ -501,6 +502,7 @@
               const restored = await desktop.restoreBackup(backup.name);
               recordUndo();
               state.document = core.normalizeDocument(restored);
+              state.document.sheetId = crypto.randomUUID();
               await desktop.saveDocument(state.document, false);
               renderAll();
               await renderStatus();
@@ -824,6 +826,7 @@
       byId("analyst-answer").textContent = core.answer(button.dataset.question, state.teams);
     }));
     document.addEventListener("keydown", (event) => {
+      if (byId("integrations").open) return;
       if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "z") return;
       event.preventDefault();
       if (event.shiftKey) redo(); else undo();
@@ -832,6 +835,10 @@
 
   async function initialize() {
     bindEvents();
+    window.bindIntegrations(async () => {
+      state.document.sheetId ||= crypto.randomUUID();
+      await desktop.saveDocument(state.document);
+    });
     desktop.onUpdateStatus(showUpdateStatus);
     desktop.onPortalStatus(updatePortalStatus);
     desktop.onPortalSubmission((request) => {
@@ -843,6 +850,7 @@
       state.document = core.createDocument();
       showSaveStatus(`Using a new local sheet: ${error.message}`, true);
     }
+    state.document.sheetId ||= crypto.randomUUID();
     try {
       updatePortalStatus(await desktop.getPortalStatus());
     } catch (error) {

@@ -49,6 +49,7 @@ final class SpreadsheetStore: ObservableObject {
     @Published var pendingScanConflict: ScanConflict?
     @Published private(set) var backups: [BackupSnapshot] = []
 
+    let cloud = CloudSync()
     private let saveURL: URL
     private let backupDirectory: URL
     private var undoStack: [SheetDocument] = []
@@ -69,11 +70,18 @@ final class SpreadsheetStore: ObservableObject {
             document = Self.migrateDocument(decoded)
         } else if let recovered = Self.loadNewestBackup(from: backupDirectory) {
             document = Self.migrateDocument(recovered)
+            document.sheetID = nil
             errorMessage = "The main scouting file could not be opened, so FieldScout recovered the newest local backup."
         } else {
             document = .starter()
         }
+        if document.sheetID == nil { document.sheetID = UUID() }
         refreshBackups()
+        if storageDirectory == nil { cloud.start(document) }
+    }
+
+    func prepareIntegration() -> Bool {
+        return touchAndSave()
     }
 
     var analytics: [TeamAnalytics] {
@@ -326,6 +334,7 @@ final class SpreadsheetStore: ObservableObject {
         recordUndo()
         createBackupIfNeeded(force: true)
         document = Self.migrateDocument(imported)
+        document.sheetID = UUID()
         selectedTeamNumber = nil
         touchAndSave()
     }
@@ -404,6 +413,7 @@ final class SpreadsheetStore: ObservableObject {
             recordUndo()
             createBackupIfNeeded(force: true)
             document = Self.migrateDocument(restored)
+            document.sheetID = nil
             selectedTeamNumber = nil
             touchAndSave()
         } catch {
@@ -439,15 +449,20 @@ final class SpreadsheetStore: ObservableObject {
         }
     }
 
-    private func touchAndSave(createBackup: Bool = false) {
+    @discardableResult
+    private func touchAndSave(createBackup: Bool = false) -> Bool {
+        if document.sheetID == nil { document.sheetID = UUID() }
         document.updatedAt = .now
         do {
             createBackupIfNeeded(force: createBackup)
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
             try encoder.encode(document).write(to: saveURL, options: .atomic)
+            cloud.saved(document)
+            return true
         } catch {
             errorMessage = "Could not save locally: \(error.localizedDescription)"
+            return false
         }
     }
 
