@@ -5,4 +5,4 @@ compatibility_date = "2025-06-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "fieldscout"
-database_id = "REPLACE_WITH_D1_ID"
+database_id = "e5e5bc7b-7afd-40c9-9309-448e6db129c2"
