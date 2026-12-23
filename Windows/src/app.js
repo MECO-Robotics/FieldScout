@@ -852,6 +852,20 @@
     }
     state.document.sheetId ||= crypto.randomUUID();
     try {
+      const save = doc => desktop.saveDocument(doc, false);
+      window.FieldScoutBluetooth.bind(() => state.document, save, (frame, sheet) => {
+        const task = portalSubmissionChain.then(() => window.FieldScoutBluetooth.receive(
+          core, frame, sheet, () => state.document, doc => {
+            state.undoStack.push(snapshotDocument());
+            if (state.undoStack.length > 50) state.undoStack.shift();
+            state.redoStack = [];
+            state.document = doc;
+            state.acceptedScans++;
+            renderAll();
+          }, save));
+        portalSubmissionChain = task.catch(() => {});
+        return task;
+      });
       updatePortalStatus(await desktop.getPortalStatus());
     } catch (error) {
       updatePortalStatus({ running: false, error: `Could not read iPad Portal status: ${error.message}` });

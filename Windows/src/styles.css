@@ -253,3 +253,10 @@ textarea { width: 100%; resize: vertical; padding: 13px; line-height: 1.55; font
 .cloud-row input:not([type=checkbox]) { padding: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; color: var(--text); }
 #cloud-keys .cloud-row { border-top: 1px solid var(--line); padding-top: 10px; }
 #cloud-keys small { display: block; color: var(--muted); }
+#portal-view { overflow-y:auto; }
+#ble-panel { margin-bottom:14px; }
+#ble-code { margin-left:10px; }
+#ble-controls { margin-top:12px; }
+#ble-match { width:6em; }
+#ble-list { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-top:10px; }
+#ble-list span { display:block; margin-top:5px; overflow-wrap:anywhere; }

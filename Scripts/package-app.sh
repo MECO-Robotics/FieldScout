@@ -2,7 +2,7 @@
 set -euo pipefail
 
 PROJECT_ROOT="${0:A:h:h}"
-OUTPUT_BUNDLE="$PROJECT_ROOT/outputs/FieldScout.app"
+OUTPUT_BUNDLE="${OUTPUT_BUNDLE:-$PROJECT_ROOT/outputs/FieldScout.app}"
 
 cd "$PROJECT_ROOT"
 swift build -c release --arch arm64 --arch x86_64 --product FieldScout
