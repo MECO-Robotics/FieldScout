@@ -176,3 +176,21 @@ For a cross-repository verification using the real Objective-C QRScout generator
 ```sh
 ./Scripts/verify-qrscout-e2e.sh
 ```
+
+## Direct Bluetooth with QRScout Legacy (preview)
+
+Open **iPad Portal → Start Bluetooth** on one lead computer. Enter its 10-digit sheet code on each updated iPad and choose a unique station (1–3 red, 4–6 blue). Keep QRScout in the foreground. The Mac looks for each station automatically. On Windows use the matching Pair button for each iPad. Approve only expected Bluetooth prompts. This path is independent of the Safari portal, Wi-Fi and cloud sync.
+
+Select a match to check Bluetooth receipts for this session. Manual scans do not count toward that indicator. The spreadsheet is the authoritative record. If a conflict appears, use the original QR code under **History / QR** and review through the scanner. Do not switch sheets while entries are pending. Stopping the receiver or restarting the laptop requires starting it again, including selecting devices again on Windows. Keep the QR scanner for fallback.
+
+The iPad advertises an encrypted GATT mailbox for its sheet prefix and station. FieldScout writes H followed by the sheet code, polls for a 16-hex-digit ID and the original QRSCOUT3 payload separated by a pipe, and replies with the same ID prefixed by A (saved), D (duplicate) or C (needs review). A dash means idle. The code helps avoid mixing up nearby sheets. It is not a substitute for confirming the intended Bluetooth device. No API keys are used. Keep both devices awake.
+
+With QRScout-Legacy checked out alongside FieldScout, run the receiver tests with a real generated frame:
+
+```sh
+export QRSCOUT_BLE_FRAME="$(bash ../QRScout-Legacy/scripts/test.sh --emit-bluetooth-frame)"
+swift test
+(cd Windows && npm test)
+```
+
+Physical six-device pairing, connection limits and arena range still need testing.

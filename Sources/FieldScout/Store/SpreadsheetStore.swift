@@ -50,6 +50,7 @@ final class SpreadsheetStore: ObservableObject {
     @Published private(set) var backups: [BackupSnapshot] = []
 
     let cloud = CloudSync()
+    private var savedLocally = true
     private let saveURL: URL
     private let backupDirectory: URL
     private var undoStack: [SheetDocument] = []
@@ -120,6 +121,21 @@ final class SpreadsheetStore: ObservableObject {
         recordUndo()
         document.rows.append(ScoutingRow())
         touchAndSave()
+    }
+
+    // Never acknowledge an in-memory duplicate after a failed disk write.
+    func ingestBluetooth(_ raw: String) throws -> String {
+        let previous = pendingScanConflict
+        defer { pendingScanConflict = previous }
+        switch try ingestScan(raw) {
+        case .accepted:
+            guard savedLocally else { throw CocoaError(.fileWriteUnknown) }
+            return "A"
+        case .duplicate:
+            guard savedLocally || touchAndSave() else { throw CocoaError(.fileWriteUnknown) }
+            return "D"
+        case .conflict: return "C"
+        }
     }
 
     @discardableResult
@@ -458,9 +474,11 @@ final class SpreadsheetStore: ObservableObject {
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
             try encoder.encode(document).write(to: saveURL, options: .atomic)
+            savedLocally = true
             cloud.saved(document)
             return true
         } catch {
+            savedLocally = false
             errorMessage = "Could not save locally: \(error.localizedDescription)"
             return false
         }

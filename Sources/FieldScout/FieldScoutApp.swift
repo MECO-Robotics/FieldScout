@@ -5,12 +5,14 @@ import SwiftUI
 @main
 struct FieldScoutApp: App {
     @StateObject private var store: SpreadsheetStore
+    @StateObject private var radio: BluetoothIntake
     @StateObject private var portal: LocalScoutingServer
     private let updaterController: SPUStandardUpdaterController
 
     init() {
         let store = SpreadsheetStore()
         _store = StateObject(wrappedValue: store)
+        _radio = StateObject(wrappedValue: BluetoothIntake(store: store))
         _portal = StateObject(wrappedValue: LocalScoutingServer(store: store))
         updaterController = SPUStandardUpdaterController(
             startingUpdater: true,
@@ -28,6 +30,7 @@ struct FieldScoutApp: App {
             ContentView()
                 .environmentObject(store)
                 .environmentObject(portal)
+                .environmentObject(radio)
                 .frame(minWidth: 1_100, minHeight: 700)
                 .task { portal.start() }
         }

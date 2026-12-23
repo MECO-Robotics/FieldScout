@@ -70,6 +70,33 @@ async function createWindow() {
     }
   });
 
+  // requestDevice filters by the selected sheet prefix and station service.
+  // Require the lead to approve the nearby device before pairing.
+  let selection;
+  mainWindow.webContents.on("select-bluetooth-device", (event, devices, callback) => {
+    event.preventDefault();
+    if (!selection) {
+      const request = { callback };
+      selection = request;
+      request.timeout = setTimeout(() => {
+        if (selection === request) { selection = null; request.callback(""); }
+      }, 20000);
+    }
+    if (!devices.length || selection.open) return;
+    const request = selection;
+    request.open = true;
+    const choices = devices.slice(0,6);
+    dialog.showMessageBox(mainWindow, {
+      message: "Choose the QRScout iPad for this station",
+      buttons: [...choices.map(d=>d.deviceName || d.deviceId), "Cancel"],
+      defaultId: choices.length, cancelId: choices.length
+    }).then(({ response }) => {
+      if (selection !== request) return;
+      clearTimeout(request.timeout);
+      selection = null;
+      request.callback(choices[response]?.deviceId || "");
+    });
+  });
   await mainWindow.loadFile(path.join(__dirname, "src", "index.html"));
 }
 

@@ -88,6 +88,16 @@
             </div>
             <span id="portal-state" class="pill">Starting…</span>
           </div>
+          <article class="card portal-card" id="ble-panel">
+            <h3>QRScout · Direct Bluetooth</h3>
+            <button class="primary" id="ble-start">Start Bluetooth</button>
+            <span id="ble-code" role="status">Keep QRScout open on nearby iPads. No Wi-Fi needed.</span>
+            <div id="ble-controls" hidden>
+              <label>Match <input type="number" min="1" step="1" value="1" id="ble-match"></label>
+              <strong id="ble-summary"></strong>
+              <div id="ble-list"></div>
+            </div>
+          </article>
           <div class="portal-layout">
             <article class="card portal-card">
               <h3>Open this on every iPad</h3>
@@ -245,6 +255,7 @@
     </dialog>
     <script src="integrations.js"></script>
     <script src="core.js"></script>
+    <script src="bluetooth.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

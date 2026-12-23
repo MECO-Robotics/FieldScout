@@ -22,6 +22,8 @@ struct PortalView: View {
                     .foregroundStyle(portal.isRunning ? .green : .orange)
                 }
 
+                BluetoothPanel()
+
                 HStack(alignment: .top, spacing: 16) {
                     GroupBox("Open this on every iPad") {
                         VStack(alignment: .leading, spacing: 12) {
