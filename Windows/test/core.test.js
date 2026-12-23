@@ -317,3 +317,18 @@ test("data quality reports duplicates, invalid ratings, and six-team match cover
   assert.ok(summary.issues.some((issue) => issue.message.includes("between 0 and 5")));
   assert.ok(summary.issues.some((issue) => issue.message.includes("2 entries")));
 });
+
+test("partial numbers do not count toward coverage or cause false scan conflicts", () => {
+  const doc = populatedQRScoutDocument([["AJ", "7", "8324x"], ["AJ", "7.5", "8324"]]);
+  const quality = core.dataQuality(doc);
+  assert.equal(quality.rowsNeedingAttention, 2);
+  assert.deepEqual(quality.matches, []);
+  const teams = core.analyze(doc);
+  assert.equal(teams.length, 1);
+  assert.equal(teams[0].matches, 1);
+  assert.equal(teams[0].performances[0].matchNumber, 0);
+  const fields = Array(core.HEADER_NAMES.length).fill("");
+  fields.splice(0, 3, "AJ", "7", "8324");
+  fields[28] = "complete";
+  assert.equal(core.ingestScan(doc, fields.join("\t")).accepted, true);
+});

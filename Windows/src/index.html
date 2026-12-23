@@ -220,6 +220,7 @@
         <input id="cloud-secret" type="password" placeholder="Team publisher credential" autocomplete="off" aria-label="Publisher credential">
         <button id="cloud-connect" class="secondary">Connect current sheet</button>
       </div>
+      <p id="cloud-reuse" hidden>Using the saved credential for this server. Change the event code and connect again to switch events.</p>
       <p id="cloud-status" role="status"></p>
       <p id="cloud-error" role="alert"></p>
       <section id="cloud-controls" hidden>
@@ -237,7 +238,7 @@
         </div>
         <div id="cloud-result" hidden>
           Copy this key now. It cannot be shown again.
-          <div class="cloud-row"><input id="cloud-key" readonly aria-label="New key"><button class="secondary" id="cloud-copy">Copy</button></div>
+          <div class="cloud-row"><input id="cloud-key" readonly aria-label="New key"><button class="secondary" id="cloud-copy">Copy</button><button class="secondary" id="cloud-hide">Hide</button></div>
         </div>
         <div id="cloud-keys"></div>
       </section>

@@ -8,6 +8,16 @@ window.bindIntegrations = function (save) {
     el("result").hidden = true;
     el("key").value = "";
   }
+  const origin = () => el("origin").value.trim().replace(/\/$/, "");
+  function updateFields() {
+    const empty = !el("secret").value.trim();
+    const reuse = !!status?.origin && status.origin === origin() && empty;
+    el("reuse").hidden = !reuse;
+    el("connect").disabled = !!status?.busy || (empty && !reuse);
+    el("create").disabled = !!status?.busy || !el("name").value.trim();
+  }
+  for (const field of ["origin", "secret", "name"]) el(field).oninput = updateFields;
+  el("hide").onclick = clearKey;
   async function refresh() {
     status = await api("status");
     const {owner, event, last, bound, pending, busy, message, auto} = status;
@@ -16,13 +26,14 @@ window.bindIntegrations = function (save) {
     for (const button of dialog.querySelectorAll("button:not(#close-cloud):not(#cloud-copy)")) {
       button.disabled = !!busy;
     }
+    updateFields();
     el("auto").checked = !!auto;
     el("auto").disabled = el("sync").disabled = busy || !bound;
     const state = !bound ? "Sheet changed. Reconnect to publish." :
       busy ? "Connecting…" : message ? "Check settings" : pending ? "Changes pending" : "Up to date";
     el("status").textContent = (owner ?
       `Team ${owner} · ${event} · ${state} · Last sync: ${date(last)}` : "Sync off") + " " + message;
-    document.getElementById("open-cloud").textContent = "Settings · " + (owner ? state.split(".")[0] : "Integrations");
+    document.getElementById("open-cloud").textContent = "Settings · " + (owner ? event + " · " + state.split(".")[0] : "Integrations");
   }
   async function list() {
     const keys = await api("keys");
@@ -69,6 +80,7 @@ window.bindIntegrations = function (save) {
     await refresh();
     el("origin").value = status.origin || "";
     el("event").value = status.event || "";
+    updateFields();
     if (status.owner) el("refresh").click();
   };
   document.getElementById("close-cloud").onclick = () => dialog.close();
@@ -76,7 +88,7 @@ window.bindIntegrations = function (save) {
   el("connect").onclick = () => {
     const secret = el("secret").value.trim();
     el("secret").value = "";
-    run("connect", {origin:el("origin").value.trim().replace(/\/$/,""), event:el("event").value.trim().toLowerCase(), secret});
+    run("connect", {origin:origin(), event:el("event").value.trim().toLowerCase(), secret});
   };
   el("auto").onchange = () => {
     if (el("auto").checked && !confirm("Automatically replace summaries for " + status.event + " with this sheet?")) {

@@ -140,3 +140,26 @@ test("automatic sync sends the latest edit and pauses on an external change", as
   assert.equal(client.pending,true);
   assert.deepEqual((await (await call(secret,"/a/teams")).json()).teams,[]);
 });
+
+test("switching events reuses credentials only on the saved server and resets automatic sync", async () => {
+  const {secret, origin, transport} = await fixture();
+  let requests = 0;
+  const client = new Cloud({load:()=>null, save:()=>{}}, (url, opts) => {
+    requests++;
+    return transport(url, opts);
+  });
+  await client.start(sheet());
+  await client.action("connect", {origin, secret, event:"first"});
+  await client.action("auto", {auto:true});
+  await client.action("connect", {origin, secret:"", event:"second"});
+  assert.equal(client.status().event, "second");
+  assert.equal(client.status().auto, false);
+  assert.equal(client.timer, null);
+  assert.ok(!JSON.stringify(client.status()).includes(secret));
+  await assert.rejects(client.action("connect", {origin:origin + ".other", secret:"", event:"third"}), /credential/);
+  assert.equal(requests, 2);
+  assert.equal(client.status().event, "second");
+  await client.action("disconnect");
+  await assert.rejects(client.action("connect", {origin, secret:"", event:"third"}), /credential/);
+  assert.equal(requests, 2);
+});

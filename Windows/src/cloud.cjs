@@ -81,13 +81,15 @@ class Cloud {
         return;
       }
       if (action === "connect") {
-        const {origin, event, secret} = input;
+        const {origin, event} = input;
+        // Keep the saved credential in the main process and scoped to its original server.
+        const secret = input.secret === "" && config?.origin === origin ? config?.secret : input.secret;
         if (!/^https:\/\/[a-z0-9.-]+(:[0-9]+)?$/i.test(origin) ||
             !/^[a-z0-9_-]{1,48}$/.test(event) || !/^fs_publish_[a-f0-9]{64}$/.test(secret))
           throw Error("Use an HTTPS origin, event code and publisher credential.");
         const sheetId = this.document?.sheetId;
         if (!sheetId) throw Error("Save the sheet first.");
-        const {owner, events} = await this.request(input, "");
+        const {owner, events} = await this.request({origin, secret}, "");
         const revision = events.find(e => e.event === event)?.revision ?? 0;
         const next = {origin, event, secret, owner, revision, sheetId, auto:false};
         await this.storage.save(next);

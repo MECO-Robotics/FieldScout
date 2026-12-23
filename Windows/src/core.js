@@ -545,10 +545,10 @@
 
     const teamColumn = document.columns.find((column) => column.role === "teamNumber");
     const matchColumn = document.columns.find((column) => column.role === "matchNumber");
-    const team = teamColumn ? Number.parseInt(String(values[teamColumn.id] ?? "").trim(), 10) : 0;
-    const match = matchColumn ? Number.parseInt(String(values[matchColumn.id] ?? "").trim(), 10) : 0;
-    const existing = team > 0 && match > 0
-      ? document.rows.find((row) => Number.parseInt(row.values[teamColumn.id] || "0", 10) === team && Number.parseInt(row.values[matchColumn.id] || "0", 10) === match)
+    const team = teamColumn ? integer(String(values[teamColumn.id] ?? "").trim()) : 0;
+    const match = matchColumn ? integer(String(values[matchColumn.id] ?? "").trim()) : 0;
+    const existing = teamColumn && matchColumn && Number.isInteger(team) && Number.isInteger(match)
+      ? document.rows.find((row) => integer(String(row.values[teamColumn.id] ?? "").trim()) === team && integer(String(row.values[matchColumn.id] ?? "").trim()) === match)
       : null;
 
     if (existing) {
@@ -614,6 +614,13 @@
     return { ...result, handled: true };
   }
 
+  // Match Swift Int parsing: a numeric prefix alone is not a team or match.
+  function integer(value) {
+    const text = String(value ?? "");
+    const number = Number(text);
+    return /^[+-]?\d+$/.test(text) && Number.isSafeInteger(number) ? number : NaN;
+  }
+
   function dataQuality(inputDocument) {
     const document = normalizeDocument(inputDocument);
     const teamColumn = document.columns.find((column) => column.role === "teamNumber");
@@ -636,8 +643,8 @@
       if (!Object.values(row.values).some((value) => String(value).trim())) return;
       meaningfulRowIds.add(row.id);
       const rowNumber = index + 1;
-      const team = Number.parseInt(String(row.values[teamColumn.id] ?? "").trim(), 10);
-      const match = Number.parseInt(String(row.values[matchColumn.id] ?? "").trim(), 10);
+      const team = integer(String(row.values[teamColumn.id] ?? "").trim());
+      const match = integer(String(row.values[matchColumn.id] ?? "").trim());
       if (!Number.isInteger(team) || team <= 0) addIssue(row, rowNumber, "error", "team", "Team number is missing or invalid.");
       if (!Number.isInteger(match) || match <= 0) addIssue(row, rowNumber, "error", "match", "Match number is missing or invalid.");
       if (initialsColumn && !String(row.values[initialsColumn.id] || "").trim()) addIssue(row, rowNumber, "warning", "scouter", "Scouter initials are missing.");
@@ -735,7 +742,7 @@
     const breakdownColumns = byRole("breakdown");
 
     const parsed = document.rows.flatMap((row) => {
-      const team = Number.parseInt(String(row.values[teamColumn.id] ?? "").trim(), 10);
+      const team = integer(String(row.values[teamColumn.id] ?? "").trim());
       if (!Number.isInteger(team) || team <= 0) return [];
       const sum = (columns, role) => columns.reduce((total, column) => total + (role ? scoringValue(row.values[column.id], role) : (numeric(row.values[column.id]) || 0)), 0);
       const defenseValues = defenseColumns.map((column) => numeric(row.values[column.id])).filter((value) => value !== null);
@@ -746,7 +753,7 @@
       return [{
         id: row.id,
         team,
-        match: matchColumn ? Number.parseInt(row.values[matchColumn.id] || "0", 10) || 0 : 0,
+        match: matchColumn ? integer(row.values[matchColumn.id]) || 0 : 0,
         auto,
         teleop,
         endgame,
